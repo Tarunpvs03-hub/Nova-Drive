@@ -1,0 +1,117 @@
+<%- include('../partials/head') %>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+          <path d="M12 12v9"></path>
+          <path d="m8 17 4-4 4 4"></path>
+        </svg>
+      </div>
+      <h1 class="auth-title">Create your Account</h1>
+      <p class="auth-subtitle">Get 100 MB of free, encrypted cloud file storage</p>
+    </div>
+
+    <%- include('../partials/flash') %>
+
+    <% if (typeof errors !== 'undefined' && errors.length > 0) { %>
+      <div class="alert alert-error">
+        <ul style="list-style-type: none; padding-left: 0; display: flex; flex-direction: column; gap: 4px;">
+          <% errors.forEach(err => { %>
+            <li>• <%= err.msg %></li>
+          <% }) %>
+        </ul>
+      </div>
+    <% } %>
+
+    <form action="/register" method="POST">
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px;">
+        <div class="form-group">
+          <label class="form-label" for="firstName">First Name</label>
+          <input 
+            type="text" 
+            id="firstName" 
+            name="firstName" 
+            class="form-input" 
+            placeholder="Jane"
+            value="<%= typeof formData !== 'undefined' && formData.firstName ? formData.firstName : '' %>"
+          >
+        </div>
+        <div class="form-group">
+          <label class="form-label" for="lastName">Last Name</label>
+          <input 
+            type="text" 
+            id="lastName" 
+            name="lastName" 
+            class="form-input" 
+            placeholder="Doe"
+            value="<%= typeof formData !== 'undefined' && formData.lastName ? formData.lastName : '' %>"
+          >
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="username">Username</label>
+        <input 
+          type="text" 
+          id="username" 
+          name="username" 
+          class="form-input" 
+          placeholder="janedoe"
+          value="<%= typeof formData !== 'undefined' && formData.username ? formData.username : '' %>"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="email">Email Address</label>
+        <input 
+          type="email" 
+          id="email" 
+          name="email" 
+          class="form-input" 
+          placeholder="jane@example.com"
+          value="<%= typeof formData !== 'undefined' && formData.email ? formData.email : '' %>"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          class="form-input" 
+          placeholder="At least 6 characters"
+          required
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="confirmPassword">Confirm Password</label>
+        <input 
+          type="password" 
+          id="confirmPassword" 
+          name="confirmPassword" 
+          class="form-input" 
+          placeholder="Re-enter your password"
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 11px;">
+        Create Account & Go to Drive
+      </button>
+    </form>
+
+    <p style="font-size: 0.85rem; color: var(--text-tertiary); text-align: center; margin-top: 24px;">
+      Already have an account? 
+      <a href="/login" style="color: #818cf8; font-weight: 600;">Sign in</a>
+    </p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

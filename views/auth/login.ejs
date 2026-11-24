@@ -1,0 +1,72 @@
+<%- include('../partials/head') %>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-brand">
+      <div class="brand-logo">
+        <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+          <path d="M12 12v9"></path>
+          <path d="m8 17 4-4 4 4"></path>
+        </svg>
+      </div>
+      <h1 class="auth-title">Welcome to NovaDrive</h1>
+      <p class="auth-subtitle">Sign in to your private cloud storage workspace</p>
+    </div>
+
+    <%- include('../partials/flash') %>
+
+    <!-- 1-Click Demo Login for Reviewers -->
+    <form action="/demo-login" method="POST" style="margin-bottom: 20px;">
+      <button type="submit" class="btn-demo">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#818cf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <polygon points="5 3 19 12 5 21 5 3"></polygon>
+        </svg>
+        <span>Instant Demo Access (Recruiter / Guest)</span>
+      </button>
+    </form>
+
+    <div class="auth-divider">
+      <span>or sign in with credentials</span>
+    </div>
+
+    <form action="/login" method="POST">
+      <div class="form-group">
+        <label class="form-label" for="identifier">Username or Email</label>
+        <input 
+          type="text" 
+          id="identifier" 
+          name="identifier" 
+          class="form-input" 
+          placeholder="your_handle or name@example.com"
+          value="<%= typeof formData !== 'undefined' && formData.identifier ? formData.identifier : '' %>"
+          required 
+          autofocus
+        >
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Password</label>
+        <input 
+          type="password" 
+          id="password" 
+          name="password" 
+          class="form-input" 
+          placeholder="••••••••" 
+          required
+        >
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 10px; padding: 11px;">
+        Sign In
+      </button>
+    </form>
+
+    <p style="font-size: 0.85rem; color: var(--text-tertiary); text-align: center; margin-top: 24px;">
+      Don't have an account yet? 
+      <a href="/register" style="color: #818cf8; font-weight: 600;">Create one</a>
+    </p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

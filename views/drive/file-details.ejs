@@ -1,0 +1,176 @@
+<%- include('../partials/head') %>
+
+<div class="app-layout">
+  <%- include('../partials/sidebar') %>
+
+  <div class="app-main">
+    <%- include('../partials/navbar') %>
+
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs-bar">
+      <div class="breadcrumbs">
+        <% breadcrumbs.forEach((crumb, idx) => { %>
+          <div class="crumb-item">
+            <% if (idx > 0) { %>
+              <span class="crumb-divider">/</span>
+            <% } %>
+            <% if (crumb.id) { %>
+              <a href="/drive/folders/<%= crumb.id %>" class="crumb-link"><%= crumb.name %></a>
+            <% } else if (idx === 0) { %>
+              <a href="/drive" class="crumb-link"><%= crumb.name %></a>
+            <% } else { %>
+              <span class="crumb-current"><%= crumb.name %></span>
+            <% } %>
+          </div>
+        <% }) %>
+      </div>
+
+      <div class="view-controls">
+        <a href="/files/<%= file.id %>/download" class="btn btn-primary btn-sm">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download</span>
+        </a>
+        <button type="button" class="btn btn-secondary btn-sm" onclick="openShareFileModal('<%= file.id %>', '<%= file.originalName %>')">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Share</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="drive-content-scroll">
+      <%- include('../partials/flash') %>
+
+      <div class="file-details-container">
+        <!-- Preview Pane -->
+        <div class="file-preview-pane">
+          <% if (category === 'image') { %>
+            <img src="/files/<%= file.id %>/preview" alt="<%= file.originalName %>" class="preview-content-img">
+          <% } else if (category === 'pdf') { %>
+            <iframe src="/files/<%= file.id %>/preview" class="preview-content-pdf"></iframe>
+          <% } else if (category === 'audio') { %>
+            <div class="preview-fallback">
+              <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="#ec4899" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9 18V5l12-2v13"></path>
+                <circle cx="6" cy="18" r="3"></circle>
+                <circle cx="18" cy="16" r="3"></circle>
+              </svg>
+              <audio controls class="preview-content-audio" src="/files/<%= file.id %>/preview"></audio>
+            </div>
+          <% } else if (category === 'video') { %>
+            <video controls style="max-width: 100%; max-height: 500px; border-radius: var(--radius-md);">
+              <source src="/files/<%= file.id %>/preview" type="<%= file.mimeType %>">
+              Your browser does not support HTML5 video preview.
+            </video>
+          <% } else { %>
+            <div class="preview-fallback">
+              <div class="file-category-icon <%= category %>" style="width: 72px; height: 72px;">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                  <polyline points="14 2 14 8 20 8"></polyline>
+                </svg>
+              </div>
+              <div style="font-size: 1.1rem; font-weight: 600; color: var(--text-primary);"><%= file.originalName %></div>
+              <p style="font-size: 0.85rem; color: var(--text-tertiary);">Preview not directly supported for this format.</p>
+              <a href="/files/<%= file.id %>/download" class="btn btn-primary" style="margin-top: 8px;">
+                Download File (<%= formatBytes(file.size) %>)
+              </a>
+            </div>
+          <% } %>
+        </div>
+
+        <!-- Metadata & Actions Pane -->
+        <div class="file-meta-pane">
+          <div>
+            <h2 style="font-size: 1.1rem; font-weight: 700; color: var(--text-primary); margin-bottom: 4px; word-break: break-all;">
+              <%= file.originalName %>
+            </h2>
+            <span class="file-badge"><%= category %></span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-label">File Size</span>
+            <span class="meta-value"><%= formatBytes(file.size) %> (<%= file.size.toLocaleString() %> bytes)</span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-label">MIME Type</span>
+            <span class="meta-value" style="font-family: var(--font-mono); font-size: 0.82rem;"><%= file.mimeType %></span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-label">Folder Location</span>
+            <span class="meta-value">
+              <% if (file.folder) { %>
+                <a href="/drive/folders/<%= file.folder.id %>" style="color: #818cf8; text-decoration: underline;">
+                  📁 <%= file.folder.name %>
+                </a>
+              <% } else { %>
+                <span>📂 My Drive (Root)</span>
+              <% } %>
+            </span>
+          </div>
+
+          <div class="meta-row">
+            <span class="meta-label">Uploaded On</span>
+            <span class="meta-value"><%= new Date(file.createdAt).toLocaleString() %></span>
+          </div>
+
+          <!-- Active Share Links for this File -->
+          <% if (file.shareLinks && file.shareLinks.length > 0) { %>
+            <div style="border-top: 1px solid var(--border-subtle); padding-top: 16px;">
+              <span class="meta-label" style="display: block; margin-bottom: 8px;">Active Share Links</span>
+              <% file.shareLinks.forEach(link => { 
+                const fullShareUrl = `${req.protocol}://${req.get('host')}/share/${link.token}`;
+              %>
+                <div style="background-color: var(--bg-surface-elevated); border: 1px solid var(--border-medium); border-radius: var(--radius-sm); padding: 8px 10px; margin-bottom: 8px; font-size: 0.8rem;">
+                  <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span style="color: var(--text-tertiary);">
+                      <%= link.expiresAt ? `Expires ${new Date(link.expiresAt).toLocaleDateString()}` : 'Never expires' %>
+                    </span>
+                    <span style="color: #818cf8; font-weight: 600;"><%= link.viewsCount %> views</span>
+                  </div>
+                  <div style="display: flex; gap: 6px;">
+                    <button type="button" class="btn btn-secondary btn-sm" style="flex: 1;" onclick="copyShareLink('<%= fullShareUrl %>', this)">
+                      Copy Link
+                    </button>
+                    <form action="/share/<%= link.id %>/revoke" method="POST" style="margin: 0;">
+                      <button type="submit" class="btn btn-danger btn-sm" title="Revoke Link">&times;</button>
+                    </form>
+                  </div>
+                </div>
+              <% }) %>
+            </div>
+          <% } %>
+
+          <!-- Action Buttons -->
+          <div style="border-top: 1px solid var(--border-subtle); padding-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+            <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="openRenameFileModal('<%= file.id %>', '<%= file.originalName %>')">
+              Rename File
+            </button>
+            <button type="button" class="btn btn-secondary" style="width: 100%;" onclick="openMoveFileModal('<%= file.id %>')">
+              Move to Another Folder
+            </button>
+            <form action="/files/<%= file.id %>/delete" method="POST" onsubmit="return confirm('Permanently delete this file from storage?');" style="margin: 0;">
+              <button type="submit" class="btn btn-danger" style="width: 100%;">
+                Delete File
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/modals') %>
+<%- include('../partials/footer') %>

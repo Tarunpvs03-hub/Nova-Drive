@@ -1,0 +1,89 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id           Int         @id @default(autoincrement())
+  email        String      @unique
+  username     String      @unique
+  password     String
+  firstName    String?
+  lastName     String?
+  storageQuota BigInt      @default(104857600) // 100 MB default
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+  folders      Folder[]
+  files        File[]
+  shareLinks   ShareLink[]
+
+  @@map("users")
+}
+
+model Folder {
+  id         Int         @id @default(autoincrement())
+  name       String
+  userId     Int
+  user       User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  parentId   Int?
+  parent     Folder?     @relation("FolderHierarchy", fields: [parentId], references: [id], onDelete: Cascade)
+  subfolders Folder[]    @relation("FolderHierarchy")
+  files      File[]
+  shareLinks ShareLink[]
+  createdAt  DateTime    @default(now())
+  updatedAt  DateTime    @updatedAt
+
+  @@unique([name, userId, parentId])
+  @@index([userId, parentId])
+  @@map("folders")
+}
+
+model File {
+  id           Int         @id @default(autoincrement())
+  originalName String
+  storedName   String      @unique
+  mimeType     String
+  size         Int
+  storagePath  String
+  isCloud      Boolean     @default(false)
+  userId       Int
+  user         User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId     Int?
+  folder       Folder?     @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  shareLinks   ShareLink[]
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([userId, folderId])
+  @@map("files")
+}
+
+model ShareLink {
+  id         Int       @id @default(autoincrement())
+  token      String    @unique
+  userId     Int
+  user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  folderId   Int?
+  folder     Folder?   @relation(fields: [folderId], references: [id], onDelete: Cascade)
+  fileId     Int?
+  file       File?     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+  expiresAt  DateTime?
+  viewsCount Int       @default(0)
+  createdAt  DateTime  @default(now())
+
+  @@index([token])
+  @@map("share_links")
+}
+
+model Session {
+  sid    String   @id @db.VarChar
+  sess   Json     @db.Json
+  expire DateTime @db.Timestamp(6)
+
+  @@index([expire], map: "IDX_session_expire")
+  @@map("session")
+}

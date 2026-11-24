@@ -1,0 +1,40 @@
+<%- include('../partials/head') %>
+
+<div class="share-page-shell">
+  <nav class="share-navbar">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div class="brand-logo" style="width: 32px; height: 32px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"></path>
+          <path d="M12 12v9"></path>
+          <path d="m8 17 4-4 4 4"></path>
+        </svg>
+      </div>
+      <span style="font-weight: 700; font-size: 1.1rem; color: var(--text-primary);">NovaDrive</span>
+    </div>
+  </nav>
+
+  <div class="share-main-container">
+    <div class="share-card-hero" style="text-align: center; padding: 48px 24px;">
+      <div style="width: 64px; height: 64px; background-color: var(--warning-bg); border: 1px solid var(--warning-border); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #f59e0b;">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <polyline points="12 6 12 12 16 14"></polyline>
+        </svg>
+      </div>
+
+      <h1 style="font-size: 1.5rem; font-weight: 700; color: var(--text-primary); margin-bottom: 8px;">
+        This Share Link Has Expired
+      </h1>
+      <p style="font-size: 0.9rem; color: var(--text-secondary); max-width: 440px; margin: 0 auto 24px;">
+        The time limit configured by the owner for this link has passed. Please contact the person who shared it to request a new link.
+      </p>
+
+      <a href="/login" class="btn btn-primary">
+        Go to NovaDrive Home
+      </a>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

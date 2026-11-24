@@ -1,0 +1,161 @@
+<!-- Modal: Create Folder -->
+<div id="newFolderModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">New Folder</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('newFolderModal')">&times;</button>
+    </div>
+    <form action="/folders/create" method="POST">
+      <div class="modal-body">
+        <input type="hidden" name="parentId" value="<%= typeof currentFolder !== 'undefined' && currentFolder ? currentFolder.id : '' %>">
+        <div class="form-group">
+          <label class="form-label" for="folderNameInput">Folder Name</label>
+          <input type="text" id="folderNameInput" name="name" class="form-input" placeholder="e.g. Design Assets, Project Alpha" required autofocus>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('newFolderModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Create Folder</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Rename Folder -->
+<div id="renameFolderModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Rename Folder</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('renameFolderModal')">&times;</button>
+    </div>
+    <form id="renameFolderForm" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="renameFolderNameInput">New Folder Name</label>
+          <input type="text" id="renameFolderNameInput" name="name" class="form-input" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('renameFolderModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Changes</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Rename File -->
+<div id="renameFileModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Rename File</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('renameFileModal')">&times;</button>
+    </div>
+    <form id="renameFileForm" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="renameFileNameInput">New File Name</label>
+          <input type="text" id="renameFileNameInput" name="name" class="form-input" required>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('renameFileModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Move File -->
+<div id="moveFileModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title">Move File</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('moveFileModal')">&times;</button>
+    </div>
+    <form id="moveFileForm" method="POST">
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="moveTargetFolder">Select Destination Folder</label>
+          <select id="moveTargetFolder" name="targetFolderId" class="form-select">
+            <option value="root">📂 My Drive (Root)</option>
+            <% if (typeof allFolders !== 'undefined') { %>
+              <% allFolders.forEach(f => { %>
+                <option value="<%= f.id %>">📁 <%= f.name %></option>
+              <% }) %>
+            <% } %>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('moveFileModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Move Here</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal: Share Link -->
+<div id="shareModal" class="modal-overlay">
+  <div class="modal-box">
+    <div class="modal-header">
+      <div class="modal-title" id="shareModalTitle">Share Link</div>
+      <button type="button" class="modal-close-btn" onclick="closeModal('shareModal')">&times;</button>
+    </div>
+    <form action="/share/create" method="POST">
+      <input type="hidden" id="shareFolderIdInput" name="folderId" value="">
+      <input type="hidden" id="shareFileIdInput" name="fileId" value="">
+      <div class="modal-body">
+        <p style="font-size: 0.85rem; color: var(--text-secondary); margin-bottom: 16px;">
+          Anyone with this generated link will be able to view and download the shared content without logging in.
+        </p>
+        <div class="form-group">
+          <label class="form-label" for="shareDurationSelect">Link Expiration</label>
+          <select id="shareDurationSelect" name="duration" class="form-select">
+            <option value="1h">Expires in 1 Hour</option>
+            <option value="1d">Expires in 24 Hours</option>
+            <option value="7d" selected>Expires in 7 Days</option>
+            <option value="30d">Expires in 30 Days</option>
+            <option value="never">Never Expires (Permanent)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('shareModal')">Cancel</button>
+        <button type="submit" class="btn btn-primary">Generate Share Link</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+  function openRenameFolderModal(id, currentName) {
+    document.getElementById('renameFolderForm').action = `/folders/${id}/rename`;
+    document.getElementById('renameFolderNameInput').value = currentName;
+    openModal('renameFolderModal');
+  }
+
+  function openRenameFileModal(id, currentName) {
+    document.getElementById('renameFileForm').action = `/files/${id}/rename`;
+    document.getElementById('renameFileNameInput').value = currentName;
+    openModal('renameFileModal');
+  }
+
+  function openMoveFileModal(id) {
+    document.getElementById('moveFileForm').action = `/files/${id}/move`;
+    openModal('moveFileModal');
+  }
+
+  function openShareFolderModal(folderId, folderName) {
+    document.getElementById('shareModalTitle').innerText = `Share Folder "${folderName}"`;
+    document.getElementById('shareFolderIdInput').value = folderId;
+    document.getElementById('shareFileIdInput').value = '';
+    openModal('shareModal');
+  }
+
+  function openShareFileModal(fileId, fileName) {
+    document.getElementById('shareModalTitle').innerText = `Share File "${fileName}"`;
+    document.getElementById('shareFileIdInput').value = fileId;
+    document.getElementById('shareFolderIdInput').value = '';
+    openModal('shareModal');
+  }
+</script>

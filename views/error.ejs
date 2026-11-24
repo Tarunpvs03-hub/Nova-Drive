@@ -1,0 +1,23 @@
+<%- include('partials/head') %>
+
+<div class="auth-page">
+  <div class="auth-card" style="text-align: center;">
+    <div style="width: 56px; height: 56px; background-color: var(--danger-bg); border: 1px solid var(--danger-border); border-radius: var(--radius-full); display: flex; align-items: center; justify-content: center; margin: 0 auto 16px; color: #ef4444;">
+      <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="12" y1="8" x2="12" y2="12"></line>
+        <line x1="12" y1="16" x2="12.01" y2="16"></line>
+      </svg>
+    </div>
+    <h1 class="auth-title">Application Error</h1>
+    <p class="auth-subtitle" style="margin-bottom: 20px;"><%= typeof message !== 'undefined' ? message : 'An unexpected error occurred.' %></p>
+    
+    <% if (typeof error !== 'undefined' && error && error.stack) { %>
+      <pre style="text-align: left; background-color: var(--bg-surface-elevated); padding: 12px; border-radius: var(--radius-sm); font-size: 0.75rem; color: #f87171; overflow-x: auto; margin-bottom: 20px; font-family: var(--font-mono);"><%= error.stack %></pre>
+    <% } %>
+
+    <a href="/drive" class="btn btn-secondary">Go to Safety</a>
+  </div>
+</div>
+
+<%- include('partials/footer') %>

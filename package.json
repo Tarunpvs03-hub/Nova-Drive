@@ -1,0 +1,47 @@
+{
+  "name": "novadrive-file-uploader",
+  "version": "1.0.0",
+  "description": "Production-grade cloud drive and file management system with Prisma ORM, PostgreSQL, Passport.js, Multer, nested folder hierarchies, expiring share links, and modern UI.",
+  "main": "app.js",
+  "scripts": {
+    "start": "node app.js",
+    "dev": "nodemon app.js",
+    "seed": "node prisma/seed.js",
+    "test": "node testFlow.js",
+    "prisma:generate": "prisma generate",
+    "prisma:push": "prisma db push",
+    "prisma:studio": "prisma studio"
+  },
+  "keywords": [
+    "file-uploader",
+    "prisma",
+    "postgresql",
+    "express",
+    "passport",
+    "multer",
+    "the-odin-project"
+  ],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "@prisma/client": "^6.4.0",
+    "bcryptjs": "^3.0.3",
+    "connect-flash": "^0.1.1",
+    "connect-pg-simple": "^10.0.0",
+    "dotenv": "^18.0.10",
+    "ejs": "^7.0.2",
+    "express": "^5.3.0",
+    "express-session": "^1.19.0",
+    "express-validator": "^7.3.2",
+    "mime-types": "^3.0.2",
+    "multer": "^2.5.0",
+    "passport": "^0.7.0",
+    "passport-local": "^1.0.0",
+    "pg": "^8.23.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14",
+    "prisma": "^6.4.0"
+  }
+}
