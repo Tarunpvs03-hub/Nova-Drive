@@ -16,6 +16,21 @@ const shareRouter = require("./routes/shareRouter");
 const app = express();
 const PORT = process.env.PORT || 3000;
 
+function getSchemaFromDatabaseUrl(databaseUrl) {
+  try {
+    if (!databaseUrl) return "public";
+    const parsed = new URL(databaseUrl);
+    return parsed.searchParams.get("schema") || "public";
+  } catch {
+    return "public";
+  }
+}
+
+const dbSchema = getSchemaFromDatabaseUrl(process.env.DATABASE_URL);
+
+// Trust reverse proxy (Render / Railway / Nginx) for secure cookies & IP headers
+app.set("trust proxy", 1);
+
 // View engine setup
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
@@ -31,8 +46,8 @@ app.use(
     store: new pgSession({
       pool: pool,
       tableName: "session",
-      schemaName: "file_uploader",
-      createTableIfMissing: false,
+      schemaName: dbSchema,
+      createTableIfMissing: true,
     }),
     secret: process.env.SESSION_SECRET || "supersecret_cloudvault_session_key_2026_odin",
     resave: false,
@@ -41,6 +56,7 @@ app.use(
       maxAge: 30 * 24 * 60 * 60 * 1000, // 30 days
       httpOnly: true,
       sameSite: "lax",
+      secure: "auto",
     },
   })
 );
@@ -59,6 +75,11 @@ app.use((req, res, next) => {
   res.locals.errorMessages = req.flash("error");
   res.locals.currentPath = req.path;
   next();
+});
+
+// Health check for Render
+app.get("/health", (req, res) => {
+  res.json({ status: "ok", service: "novadrive" });
 });
 
 // Root route: redirect authenticated users to drive, guests to login
